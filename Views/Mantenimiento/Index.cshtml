@@ -1,0 +1,156 @@
+﻿@model IEnumerable<POOII_ES_ESCOBEDO.Models.Producto>
+
+@{
+    ViewData["Title"] = "Listado de Productos";
+    int page = ViewBag.Page ?? 1;
+    int pageSize = ViewBag.PageSize ?? 6;
+    int totalRegistros = ViewBag.TotalRegistros ?? 0;
+    int totalPaginas = ViewBag.TotalPaginas ?? 0;
+}
+
+<div class="container mt-4">
+
+    <div class="card shadow-sm">
+
+        <!-- Header -->
+        <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">
+                <i class="bi bi-box-seam"></i> Listado de Productos
+            </h5>
+            <a class="btn btn-light btn-sm" asp-action="Create">
+                <i class="bi bi-plus-circle"></i> Nuevo Producto
+            </a>
+        </div>
+
+        <!-- Body -->
+        <div class="card-body">
+
+            @if (Model != null && Model.Any())
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr class="text-center">
+                                <th>ID</th>
+                                <th class="text-start">Nombre</th>
+                                <th>Precio</th>
+                                <th>Stock</th>
+                                <th>Categoría</th>
+                                <th>Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model)
+                            {
+                                <tr class="text-center">
+                                    <td>@item.IdProducto</td>
+                                    <td class="text-start">@item.Nombre</td>
+                                    <td>
+                                        <span class="badge bg-success fs-6">
+                                            S/ @item.Precio.ToString("N2")
+                                        </span>
+                                    </td>
+                                    <td>
+                                        @item.Stock
+                                    </td>
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @item.nomCate
+                                        </span>
+                                    </td>
+                                    <td>
+                                        <a class="btn btn-sm btn-outline-warning"
+                                           asp-action="Edit"
+                                           asp-route-id="@item.IdProducto">
+                                            <i class="bi bi-pencil-square"></i> Editar
+                                        </a>
+                                        <form asp-action="Delete"
+                                              asp-controller="Mantenimiento"
+                                              method="post"
+                                              class="d-inline form-delete">
+
+                                            @Html.AntiForgeryToken()
+
+                                            <input type="hidden" name="id" value="@item.IdProducto" />
+
+                                            <button type="submit" class="btn btn-sm btn-outline-danger"
+                                                    data-nombre="@item.Nombre">
+                                                <i class="bi bi-trash"></i> Eliminar
+                                            </button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Paginación -->
+                @if (totalRegistros > 0)
+                {
+                    <nav aria-label="Paginación">
+                        <ul class="pagination justify-content-center mt-3">
+
+                            <li class="page-item @(page <= 1 ? "disabled" : "")">
+                                <a class="page-link"
+                                   href="@Url.Action("Index", new { page = page - 1, pageSize = pageSize })">
+                                    <i class="bi bi-chevron-left"></i>
+                                </a>
+                            </li>
+
+                            <li class="page-item disabled">
+                                <span class="page-link">
+                                    Página @(page) de @totalPaginas
+                                </span>
+                            </li>
+
+                            <li class="page-item @(page >= totalPaginas ? "disabled" : "")">
+                                <a class="page-link"
+                                   href="@Url.Action("Index", new { page = page + 1, pageSize = pageSize })">
+                                    <i class="bi bi-chevron-right"></i>
+                                </a>
+                            </li>
+
+                        </ul>
+                    </nav>
+                }
+            }
+            else
+            {
+                <div class="alert alert-info text-center mb-0">
+                    <i class="bi bi-info-circle"></i>
+                    No hay productos registrados.
+                </div>
+            }
+
+        </div> <!-- card-body -->
+
+    </div> <!-- card -->
+
+</div> <!-- container -->
+
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+
+        const forms = document.querySelectorAll(".form-delete");
+
+        forms.forEach(form => {
+            form.addEventListener("submit", function (e) {
+                e.preventDefault();
+
+                const nombre = form.querySelector("button")
+                                   .getAttribute("data-nombre");
+
+                const confirmado = confirm(
+                    `¿Está seguro que desea eliminar el producto:\n\n"${nombre}"?\n\nEsta acción no se puede deshacer.`
+                );
+
+                if (confirmado) {
+                    form.submit();
+                }
+            });
+        });
+
+    });
+</script>
